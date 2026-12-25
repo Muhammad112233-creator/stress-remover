@@ -1,0 +1,500 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Gotu";
+  src: url("./assets/fonts/gotu.woff2") format("woff2");
+  font-display: block;
+  unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: "Gotu";
+  src: url("./assets/fonts/gotu-deva.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Mukta";
+  src: url("./assets/fonts/mukta-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mukta";
+  src: url("./assets/fonts/mukta-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mukta";
+  src: url("./assets/fonts/mukta-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Gotu", "Mukta", serif;
+  --color-cream: #fff6e2;
+  --color-reed: #d9e4d6;
+  --color-ink: #0a2322;
+  --color-brass: #f0cd80;
+  --color-rosewood: #2b130d;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #1d4a45;
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  button,
+  select,
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+}
+
+/* Text that sits straight on the water */
+.on-water {
+  text-shadow: 0 1px 2px rgb(6 26 26 / 0.55), 0 2px 18px rgb(6 26 26 / 0.6);
+}
+/* The title is drawn by the water itself; this keeps the real heading in place for screen readers. */
+html[data-water="1"] [data-float] {
+  color: transparent;
+}
+
+/* ---------- buttons ---------- */
+
+.btn-brass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 8px 28px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f9e2a8, #e5bb62 52%, #d6a84d);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -2px 0 rgb(110 62 12 / 0.32), 0 10px 26px -10px rgb(3 18 18 / 0.75);
+  color: #35190a;
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: filter 160ms, transform 120ms;
+}
+.btn-brass:hover {
+  filter: brightness(1.07);
+}
+.btn-brass:active {
+  transform: translateY(2px);
+  filter: brightness(0.96);
+}
+.btn-water {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 18px;
+  border-radius: 8px;
+  background: rgb(8 34 34 / 0.56);
+  color: var(--color-cream);
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 160ms;
+}
+.btn-water:hover {
+  background: rgb(8 34 34 / 0.8);
+}
+.btn-water[aria-pressed="false"] {
+  background: rgb(8 34 34 / 0.34);
+  color: rgb(255 246 226 / 0.72);
+}
+.btn-water[aria-pressed="true"] {
+  background: rgb(8 34 34 / 0.82);
+  box-shadow: inset 0 -2px 0 var(--color-brass);
+}
+
+/* ---------- a wooden board, for anything that needs a surface ---------- */
+
+.board {
+  background: linear-gradient(rgb(26 8 4 / 0.34), rgb(26 8 4 / 0.5)), url("./assets/wood.webp") center / 1180px;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgb(255 205 150 / 0.3), inset 0 0 60px rgb(10 2 0 / 0.55), 0 30px 70px -20px rgb(2 14 14 / 0.85);
+}
+
+/* ---------- harmonium ---------- */
+
+.harmonium {
+  --bellows: 0.25;
+  --glow: 0;
+  position: absolute;
+  bottom: 0;
+  z-index: 10;
+  transition: transform 900ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.harmonium[data-hidden="1"] {
+  transform: translateY(calc(100% + 60px));
+}
+.hm-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, rgb(255 190 130 / 0.14), transparent 26%, rgb(12 3 0 / 0.42)), url("./assets/wood.webp") center 30% / 1100px;
+  box-shadow: inset 0 1.5px 0 rgb(255 214 164 / 0.5), inset 2px 0 0 rgb(255 200 150 / 0.12), inset -2px 0 0 rgb(0 0 0 / 0.35), 0 -10px 44px rgb(4 20 20 / 0.55);
+}
+.hm-body[data-phone="1"] {
+  border-radius: 8px 8px 0 0;
+}
+.hm-bellows {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(100% - 3px);
+  transform: scaleY(calc(0.42 + var(--bellows) * 0.58));
+  transform-origin: bottom;
+  border-radius: 5px 5px 0 0;
+  background: repeating-linear-gradient(0deg, #2d0c0f 0 2px, #6d2529 2px 4px, #9a4644 4px 5px, #57191d 5px 7px);
+  box-shadow: 0 -6px 22px rgb(4 20 20 / 0.5), inset 0 1px 0 rgb(255 220 180 / 0.35);
+}
+
+.jali {
+  height: 62%;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 5px;
+  border: 1.5px solid #c0924a;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #6b2f1b, #562212);
+  box-shadow: inset 0 0 0 3px rgb(20 6 2 / 0.55), 0 1px 0 rgb(255 210 160 / 0.22);
+}
+.jali svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jali-lit {
+  opacity: var(--glow);
+}
+
+.plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: min(44px, 74%);
+  min-height: 27px;
+  padding: 0 26px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fbe6b3, #dfb765 46%, #c3923f 56%, #e8c67c);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 -1px 0 rgb(80 42 8 / 0.55), 0 2px 6px rgb(0 0 0 / 0.55);
+  color: #3a1d08;
+  font-family: var(--font-display);
+  font-size: 18px;
+  white-space: nowrap;
+}
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(40deg, #7c531b 44%, #3d2408 46% 54%, #8e6325 56%);
+}
+.plate::before {
+  left: 9px;
+}
+.plate::after {
+  right: 9px;
+}
+.plate:hover {
+  filter: brightness(1.07);
+}
+
+.hm-bed {
+  position: relative;
+  margin: 0 auto;
+  touch-action: none;
+  background: #120604;
+  box-shadow: 0 -4px 0 #7d1d24, 0 -5px 0 #2b0a0a, 0 0 0 1px #150502;
+}
+.key {
+  position: absolute;
+  top: 0;
+  --cue: 0;
+  pointer-events: none;
+  transition: transform 70ms ease-out;
+}
+.key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--cue);
+}
+.key-white {
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #c9b893 0, #efe4ca 7%, #fcf5e5 34%, #fffaf0 78%, #efe2c6 100%);
+  box-shadow: inset 0 0 0 0.5px rgb(74 44 14 / 0.55), inset 1.5px 0 0 rgb(255 255 255 / 0.85), inset -1.5px 0 1px rgb(140 105 60 / 0.35), inset 0 -8px 0 -1px #dccba5, 0 4px 5px rgb(0 0 0 / 0.5);
+}
+.key-white::after {
+  background: linear-gradient(180deg, transparent 20%, rgb(255 178 60 / 0.72));
+}
+.key-white[data-quiet="1"] {
+  background: linear-gradient(180deg, #b3a27f 0, #d9cdb2 7%, #e2d8c2 34%, #e6dcc7 78%, #d6c8aa 100%);
+}
+.key-white[data-down="1"] {
+  transform: translateY(4px);
+  background: linear-gradient(180deg, #a8936a 0, #dfcfab 12%, #f5e6c4 60%, #ffe9b8 100%);
+  box-shadow: inset 0 0 0 0.5px rgb(74 44 14 / 0.55), inset 0 10px 12px -8px rgb(70 38 10 / 0.6), inset 0 -4px 0 -1px #d9bf86, 0 1px 1px rgb(0 0 0 / 0.5);
+}
+.key-black {
+  z-index: 2;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(180deg, #070404 0, #2d211d 9%, #1b1210 72%, #46362f 90%, #150d0b 100%);
+  box-shadow: inset 1.5px 0 1px rgb(255 235 215 / 0.13), inset -1.5px 0 1px rgb(0 0 0 / 0.6), 2px 6px 7px rgb(0 0 0 / 0.55);
+}
+.key-black::after {
+  background: linear-gradient(180deg, transparent 10%, rgb(156 146 255 / 0.85));
+}
+.key-black[data-down="1"] {
+  transform: translateY(3px);
+  background: linear-gradient(180deg, #050303 0, #241a30 10%, #2f2646 74%, #5c50a0 94%, #1c1530 100%);
+  box-shadow: inset 0 8px 8px -5px rgb(0 0 0 / 0.8), 1px 2px 3px rgb(0 0 0 / 0.6);
+}
+.key-label {
+  position: absolute;
+  inset: auto 0 14px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.12;
+  color: #4a2a12;
+}
+.key-label b {
+  font-size: 19px;
+  font-weight: 600;
+}
+.key-label i {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8a5a35;
+}
+.key-label i[data-lone="1"] {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4a2a12;
+}
+.key-black .key-label {
+  bottom: 12px;
+  color: #f4e9d6;
+}
+.key-black .key-label b {
+  font-size: 15px;
+}
+.key-black .key-label i {
+  font-size: 13px;
+  color: #cfc3ff;
+}
+.key-dot {
+  width: 7px;
+  height: 7px;
+  margin-bottom: 5px;
+  border-radius: 50%;
+  background: #d56b98;
+}
+.key-black .key-dot {
+  background: #b3a9ff;
+}
+@media (max-width: 559px), (max-height: 519px) {
+  .key-label {
+    bottom: 11px;
+  }
+  .key-black .key-label {
+    bottom: 9px;
+  }
+}
+
+/* Stops: pull the knob towards you to open it. */
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 100%;
+  padding: 0 6px 4px;
+  color: #f3dfb8;
+  font-size: 15px;
+  font-weight: 500;
+}
+.stop-hole {
+  position: relative;
+  width: 28px;
+  height: 100%;
+}
+.stop-rod {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 8px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8a6225, #f6dc9f 40%, #a87a33);
+  box-shadow: 0 0 0 2px #1a0803;
+}
+.stop-knob {
+  position: absolute;
+  left: 1px;
+  top: 12px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf6, #f1e3c4 46%, #b99a66 100%);
+  box-shadow: inset 0 0 0 1px rgb(80 48 16 / 0.5), 0 3px 5px rgb(0 0 0 / 0.6);
+  transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 220ms;
+}
+.stop[aria-pressed="true"] {
+  color: #ffe6a6;
+}
+.stop[aria-pressed="true"] .stop-knob {
+  transform: translateY(12px) scale(1.06);
+  box-shadow: inset 0 0 0 1px rgb(80 48 16 / 0.5), 0 0 0 3px rgb(255 205 110 / 0.55), 0 7px 9px rgb(0 0 0 / 0.55);
+}
+@media (max-width: 559px) {
+  .stop {
+    flex-direction: row;
+    gap: 5px;
+    padding: 0 2px 4px;
+    font-size: 14px;
+  }
+  .stop-hole {
+    width: 24px;
+  }
+  .stop-knob {
+    top: 13px;
+    left: 0;
+    width: 23px;
+    height: 23px;
+  }
+  .stop-rod {
+    left: 8px;
+  }
+}
+
+/* ---------- the day, as a strip of eight hours ---------- */
+
+.hour {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--dawn), var(--dusk));
+  transition: flex-grow 620ms cubic-bezier(0.22, 0.8, 0.24, 1), background-color 400ms;
+}
+.hour[data-on="1"] {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgb(6 28 28 / 0.1) 10%, rgb(6 28 28 / 0.78) 78%);
+  box-shadow: inset 0 0 0 2px var(--color-brass);
+}
+
+@media (min-width: 768px) {
+  .hour[data-on="1"] {
+    flex: 3.5 1 0;
+  }
+}
+
+/* ---------- small things ---------- */
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-brass) var(--fill), rgb(255 240 210 / 0.25) var(--fill));
+}
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-brass) var(--fill), rgb(255 240 210 / 0.25) var(--fill));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf6, #f1e3c4 46%, #b99a66 100%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+}
+.slider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf6, #f1e3c4 46%, #b99a66 100%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+}
+
+.surface-in {
+  animation: surface-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.hint {
+  animation: hint 7.5s ease both;
+}
+@keyframes hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-in {
+    animation: none;
+  }
+  .harmonium,
+  .hour {
+    transition-duration: 1ms;
+  }
+}
